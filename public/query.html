@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Query - Database Phân Tán</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .query-section {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 2px solid #e2e8f0;
+        }
+        .query-section h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        .query-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .query-input-group input, .query-input-group select {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn-query {
+            padding: 10px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-query:hover {
+            background: #5568d3;
+        }
+        .result-table {
+            margin-top: 15px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-success {
+            background: #48bb78;
+            color: white;
+        }
+        .badge-warning {
+            background: #ed8936;
+            color: white;
+        }
+        .badge-danger {
+            background: #f56565;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Query Database Phân Tán</h1>
+            <p>Test các câu truy vấn - Fragmentation & Location Transparency</p>
+        </header>
+
+        <nav class="navbar">
+            <a href="/" style="color: white; text-decoration: none; padding: 15px 20px; display: block;">🏠 Trang Chủ</a>
+            <a href="/query.html" style="color: white; text-decoration: none; padding: 15px 20px; display: block; background: rgba(255,255,255,0.15);">🔍 Query</a>
+        </nav>
+
+        <div class="page-content active" style="display: block;">
+            
+            <!-- Câu 1 -->
+            <div class="query-section">
+                <h3>📌 Câu 1: Môn học và điểm thi của sinh viên (điểm >= 5)</h3>
+                <p style="color: #718096; margin-bottom: 15px;">
+                    <strong>Mô tả:</strong> Nhập mã sinh viên, xem tất cả môn học đã học và đạt từ 5 điểm trở lên
+                </p>
+                <div class="query-input-group">
+                    <select id="cau1-mssv"></select>
+                    <button class="btn-query" onclick="queryCau1()">🔍 Truy vấn</button>
+                </div>
+                <div id="result-cau1" class="result-table"></div>
+            </div>
+
+            <!-- Câu 2 -->
+            <div class="query-section">
+                <h3>📌 Câu 2: Các khóa học của khoa</h3>
+                <p style="color: #718096; margin-bottom: 15px;">
+                    <strong>Mô tả:</strong> Nhập tên khoa, xem tất cả các khóa học của khoa đó
+                </p>
+                <div class="query-input-group">
+                    <select id="cau2-tenkhoa"></select>
+                    <button class="btn-query" onclick="queryCau2()">🔍 Truy vấn</button>
+                </div>
+                <div id="result-cau2" class="result-table"></div>
+            </div>
+
+            <!-- Câu 3 -->
+            <div class="query-section">
+                <h3>📌 Câu 3: Môn học còn thiếu để tốt nghiệp</h3>
+                <p style="color: #718096; margin-bottom: 15px;">
+                    <strong>Mô tả:</strong> Nhập mã sinh viên, xem các môn học trong CTĐT mà SV chưa đạt (chưa thi hoặc điểm < 5)
+                </p>
+                <div class="query-input-group">
+                    <select id="cau3-mssv"></select>
+                    <button class="btn-query" onclick="queryCau3()">🔍 Truy vấn</button>
+                </div>
+                <div id="result-cau3" class="result-table"></div>
+            </div>
+
+            <!-- Câu 4 -->
+            <div class="query-section">
+                <h3>📌 Câu 4: Sinh viên đủ điều kiện tốt nghiệp</h3>
+                <p style="color: #718096; margin-bottom: 15px;">
+                    <strong>Mô tả:</strong> Danh sách sinh viên đã hoàn thành TẤT CẢ môn học trong CTĐT với điểm >= 5
+                </p>
+                <button class="btn-query" onclick="queryCau4()">🔍 Truy vấn</button>
+                <div id="result-cau4" class="result-table"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showNotification(message, type = 'success') {
+            const color = type === 'success' ? '#48bb78' : '#f56565';
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${color};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 10000;
+                font-weight: bold;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Load dropdowns
+        async function loadDropdowns() {
+            showLoading();
+            try {
+                // Load sinh viên
+                const svResponse = await fetch(`${API_URL}/sinhvien`);
+                const svData = await svResponse.json();
+                
+                const sv1 = document.getElementById('cau1-mssv');
+                const sv3 = document.getElementById('cau3-mssv');
+                
+                sv1.innerHTML = '<option value="">-- Chọn sinh viên --</option>';
+                sv3.innerHTML = '<option value="">-- Chọn sinh viên --</option>';
+                
+                svData.forEach(sv => {
+                    sv1.innerHTML += `<option value="${sv.mssv}">${sv.mssv} - ${sv.hoten}</option>`;
+                    sv3.innerHTML += `<option value="${sv.mssv}">${sv.mssv} - ${sv.hoten}</option>`;
+                });
+
+                // Load khoa
+                const khoaResponse = await fetch(`${API_URL}/khoa`);
+                const khoaData = await khoaResponse.json();
+                
+                const khoa2 = document.getElementById('cau2-tenkhoa');
+                khoa2.innerHTML = '<option value="">-- Chọn khoa --</option>';
+                
+                khoaData.forEach(k => {
+                    khoa2.innerHTML += `<option value="${k.tenkhoa}">${k.tenkhoa}</option>`;
+                });
+
+            } catch (error) {
+                console.error('Lỗi:', error);
+                showNotification('Lỗi khi tải dữ liệu', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Câu 1
+        async function queryCau1() {
+            const mssv = document.getElementById('cau1-mssv').value;
+            if (!mssv) {
+                showNotification('Vui lòng chọn sinh viên', 'error');
+                return;
+            }
+
+            showLoading();
+            try {
+                const response = await fetch(`${API_URL}/query/cau1/${mssv}`);
+                const data = await response.json();
+                
+                let html = '<table class="data-table"><thead><tr><th>Mã MH</th><th>Tên Môn Học</th><th>Điểm Thi</th></tr></thead><tbody>';
+                
+                if (data.length === 0) {
+                    html += '<tr><td colspan="3" style="text-align:center; color: #718096;">Không có môn học nào đạt điểm >= 5</td></tr>';
+                } else {
+                    data.forEach(item => {
+                        const badge = item.diemthi >= 8 ? 'badge-success' : item.diemthi >= 6.5 ? 'badge-warning' : 'badge-danger';
+                        html += `<tr>
+                            <td>${item.msmh}</td>
+                            <td>${item.tenmh}</td>
+                            <td><span class="badge ${badge}">${item.diemthi}</span></td>
+                        </tr>`;
+                    });
+                }
+                
+                html += '</tbody></table>';
+                document.getElementById('result-cau1').innerHTML = html;
+            } catch (error) {
+                console.error('Lỗi:', error);
+                showNotification('Lỗi khi truy vấn', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Câu 2
+        async function queryCau2() {
+            const tenkhoa = document.getElementById('cau2-tenkhoa').value;
+            if (!tenkhoa) {
+                showNotification('Vui lòng chọn khoa', 'error');
+                return;
+            }
+
+            showLoading();
+            try {
+                const response = await fetch(`${API_URL}/query/cau2/${encodeURIComponent(tenkhoa)}`);
+                const data = await response.json();
+                
+                let html = '<table class="data-table"><thead><tr><th>Mã Khoa</th><th>Tên Khoa</th><th>Khóa Học</th></tr></thead><tbody>';
+                
+                if (data.length === 0) {
+                    html += '<tr><td colspan="3" style="text-align:center; color: #718096;">Không tìm thấy khóa học nào</td></tr>';
+                } else {
+                    data.forEach(item => {
+                        html += `<tr>
+                            <td>${item.mskhoa}</td>
+                            <td>${item.tenkhoa}</td>
+                            <td><strong>${item.khoahoc}</strong></td>
+                        </tr>`;
+                    });
+                }
+                
+                html += '</tbody></table>';
+                document.getElementById('result-cau2').innerHTML = html;
+            } catch (error) {
+                console.error('Lỗi:', error);
+                showNotification('Lỗi khi truy vấn', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Câu 3
+        async function queryCau3() {
+            const mssv = document.getElementById('cau3-mssv').value;
+            if (!mssv) {
+                showNotification('Vui lòng chọn sinh viên', 'error');
+                return;
+            }
+
+            showLoading();
+            try {
+                const response = await fetch(`${API_URL}/query/cau3/${mssv}`);
+                const data = await response.json();
+                
+                let html = '<table class="data-table"><thead><tr><th>Mã MH</th><th>Tên Môn Học</th><th>Trạng Thái</th></tr></thead><tbody>';
+                
+                if (data.length === 0) {
+                    html += '<tr><td colspan="3" style="text-align:center; color: #48bb78;">✅ Sinh viên đã hoàn thành tất cả môn học!</td></tr>';
+                } else {
+                    data.forEach(item => {
+                        html += `<tr>
+                            <td>${item.msmh}</td>
+                            <td>${item.tenmh}</td>
+                            <td><span class="badge badge-danger">${item.trangthai}</span></td>
+                        </tr>`;
+                    });
+                }
+                
+                html += '</tbody></table>';
+                document.getElementById('result-cau3').innerHTML = html;
+            } catch (error) {
+                console.error('Lỗi:', error);
+                showNotification('Lỗi khi truy vấn', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Câu 4
+        async function queryCau4() {
+            showLoading();
+            try {
+                const response = await fetch(`${API_URL}/query/cau4`);
+                const data = await response.json();
+                
+                let html = '<table class="data-table"><thead><tr><th>Mã SV</th><th>Họ Tên</th><th>Khoa</th><th>Khóa Học</th><th>Tổng Môn</th><th>Môn Đạt</th></tr></thead><tbody>';
+                
+                if (data.length === 0) {
+                    html += '<tr><td colspan="6" style="text-align:center; color: #718096;">Chưa có sinh viên nào đủ điều kiện tốt nghiệp</td></tr>';
+                } else {
+                    data.forEach(item => {
+                        html += `<tr>
+                            <td>${item.mssv}</td>
+                            <td><strong>${item.hoten}</strong></td>
+                            <td>${item.tenkhoa}</td>
+                            <td>${item.khoahoc}</td>
+                            <td>${item.tong_mon}</td>
+                            <td><span class="badge badge-success">${item.mon_dat}/${item.tong_mon}</span></td>
+                        </tr>`;
+                    });
+                }
+                
+                html += '</tbody></table>';
+                document.getElementById('result-cau4').innerHTML = html;
+            } catch (error) {
+                console.error('Lỗi:', error);
+                showNotification('Lỗi khi truy vấn', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Load khi trang được mở
+        loadDropdowns();
+    </script>
+</body>
+</html>

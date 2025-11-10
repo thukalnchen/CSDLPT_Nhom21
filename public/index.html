@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Lý Sinh Viên</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 Hệ Thống Quản Lý Sinh Viên</h1>
+            <p>Database Phân Tán - MS SQL Server</p>
+        </header>
+
+        <nav class="navbar">
+            <button class="nav-btn active" data-page="sinhvien">Sinh Viên</button>
+            <button class="nav-btn" data-page="khoa">Khoa</button>
+            <button class="nav-btn" data-page="monhoc">Môn Học</button>
+            <button class="nav-btn" data-page="ctdaotao">Chương Trình Đào Tạo</button>
+            <button class="nav-btn" data-page="dangky">Đăng Ký & Điểm</button>
+            <a href="/query.html" style="flex: 1; padding: 15px 20px; border: none; background: transparent; color: white; font-size: 16px; cursor: pointer; transition: all 0.3s; text-align: center; text-decoration: none; display: block;">🔍 Query DB Phân Tán</a>
+        </nav>
+
+        <!-- Trang Sinh Viên -->
+        <div id="page-sinhvien" class="page-content active">
+            <div class="toolbar">
+                <h2>Quản Lý Sinh Viên</h2>
+                <div class="search-box">
+                    <input type="text" id="search-sinhvien" placeholder="Tìm kiếm sinh viên...">
+                    <button onclick="searchSinhVien()">🔍 Tìm</button>
+                </div>
+                <button class="btn-add" onclick="showAddSinhVienForm()">➕ Thêm Sinh Viên</button>
+            </div>
+
+            <div id="form-sinhvien" class="form-container" style="display:none;">
+                <h3 id="form-sinhvien-title">Thêm Sinh Viên Mới</h3>
+                <form id="sinhvien-form">
+                    <input type="hidden" id="sv-id" value="">
+                    <div class="form-group">
+                        <label>Mã Sinh Viên:</label>
+                        <input type="text" id="sv-mssv" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Họ Tên:</label>
+                        <input type="text" id="sv-hoten" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Khoa:</label>
+                        <select id="sv-mskhoa" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Khóa Học:</label>
+                        <input type="text" id="sv-khoahoc" placeholder="VD: 2021-2025" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">💾 Lưu</button>
+                        <button type="button" class="btn-cancel" onclick="hideForm('form-sinhvien')">❌ Hủy</button>
+                    </div>
+                </form>
+            </div>
+
+            <table id="table-sinhvien" class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã SV</th>
+                        <th>Họ Tên</th>
+                        <th>Khoa</th>
+                        <th>Khóa Học</th>
+                        <th>Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-sinhvien"></tbody>
+            </table>
+        </div>
+
+        <!-- Trang Khoa -->
+        <div id="page-khoa" class="page-content">
+            <div class="toolbar">
+                <h2>Quản Lý Khoa</h2>
+                <div class="search-box">
+                    <input type="text" id="search-khoa" placeholder="Tìm kiếm khoa...">
+                    <button onclick="searchKhoa()">🔍 Tìm</button>
+                </div>
+                <button class="btn-add" onclick="showAddKhoaForm()">➕ Thêm Khoa</button>
+            </div>
+
+            <div id="form-khoa" class="form-container" style="display:none;">
+                <h3 id="form-khoa-title">Thêm Khoa Mới</h3>
+                <form id="khoa-form">
+                    <input type="hidden" id="khoa-id" value="">
+                    <div class="form-group">
+                        <label>Mã Khoa:</label>
+                        <input type="text" id="khoa-mskhoa" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tên Khoa:</label>
+                        <input type="text" id="khoa-tenkhoa" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">💾 Lưu</button>
+                        <button type="button" class="btn-cancel" onclick="hideForm('form-khoa')">❌ Hủy</button>
+                    </div>
+                </form>
+            </div>
+
+            <table id="table-khoa" class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã Khoa</th>
+                        <th>Tên Khoa</th>
+                        <th>Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-khoa"></tbody>
+            </table>
+        </div>
+
+        <!-- Trang Môn Học -->
+        <div id="page-monhoc" class="page-content">
+            <div class="toolbar">
+                <h2>Quản Lý Môn Học</h2>
+                <div class="search-box">
+                    <input type="text" id="search-monhoc" placeholder="Tìm kiếm môn học...">
+                    <button onclick="searchMonHoc()">🔍 Tìm</button>
+                </div>
+                <button class="btn-add" onclick="showAddMonHocForm()">➕ Thêm Môn Học</button>
+            </div>
+
+            <div id="form-monhoc" class="form-container" style="display:none;">
+                <h3 id="form-monhoc-title">Thêm Môn Học Mới</h3>
+                <form id="monhoc-form">
+                    <input type="hidden" id="mh-id" value="">
+                    <div class="form-group">
+                        <label>Mã Môn Học:</label>
+                        <input type="text" id="mh-msmh" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tên Môn Học:</label>
+                        <input type="text" id="mh-tenmh" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">💾 Lưu</button>
+                        <button type="button" class="btn-cancel" onclick="hideForm('form-monhoc')">❌ Hủy</button>
+                    </div>
+                </form>
+            </div>
+
+            <table id="table-monhoc" class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã Môn Học</th>
+                        <th>Tên Môn Học</th>
+                        <th>Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-monhoc"></tbody>
+            </table>
+        </div>
+
+        <!-- Trang Chương Trình Đào Tạo -->
+        <div id="page-ctdaotao" class="page-content">
+            <div class="toolbar">
+                <h2>Quản Lý Chương Trình Đào Tạo</h2>
+                <button class="btn-add" onclick="showAddCTDaoTaoForm()">➕ Thêm Môn Học</button>
+            </div>
+
+            <div id="form-ctdaotao" class="form-container" style="display:none;">
+                <h3>Thêm Môn Học Vào Chương Trình</h3>
+                <form id="ctdaotao-form">
+                    <div class="form-group">
+                        <label>Khoa:</label>
+                        <select id="ct-mskhoa" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Khóa Học:</label>
+                        <input type="text" id="ct-khoahoc" placeholder="VD: 2021-2025" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Môn Học:</label>
+                        <select id="ct-msmh" required></select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">💾 Lưu</button>
+                        <button type="button" class="btn-cancel" onclick="hideForm('form-ctdaotao')">❌ Hủy</button>
+                    </div>
+                </form>
+            </div>
+
+            <table id="table-ctdaotao" class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã Khoa</th>
+                        <th>Tên Khoa</th>
+                        <th>Khóa Học</th>
+                        <th>Mã Môn</th>
+                        <th>Tên Môn Học</th>
+                        <th>Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-ctdaotao"></tbody>
+            </table>
+        </div>
+
+        <!-- Trang Đăng Ký -->
+        <div id="page-dangky" class="page-content">
+            <div class="toolbar">
+                <h2>Quản Lý Đăng Ký & Điểm Thi</h2>
+                <button class="btn-add" onclick="showAddDangKyForm()">➕ Đăng Ký Môn Học</button>
+            </div>
+
+            <div id="form-dangky" class="form-container" style="display:none;">
+                <h3 id="form-dangky-title">Đăng Ký Môn Học</h3>
+                <form id="dangky-form">
+                    <input type="hidden" id="dk-mode" value="add">
+                    <div class="form-group">
+                        <label>Sinh Viên:</label>
+                        <select id="dk-mssv" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Môn Học:</label>
+                        <select id="dk-msmon" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Điểm Thi:</label>
+                        <input type="number" id="dk-diemthi" step="0.1" min="0" max="10" placeholder="Để trống nếu chưa có">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">💾 Lưu</button>
+                        <button type="button" class="btn-cancel" onclick="hideForm('form-dangky')">❌ Hủy</button>
+                    </div>
+                </form>
+            </div>
+
+            <table id="table-dangky" class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã SV</th>
+                        <th>Họ Tên</th>
+                        <th>Mã Môn</th>
+                        <th>Tên Môn Học</th>
+                        <th>Điểm Thi</th>
+                        <th>Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-dangky"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="loading" class="loading" style="display:none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
