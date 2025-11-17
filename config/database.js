@@ -30,7 +30,7 @@ async function getConnection() {
         if (!pool) {
             pool = await sql.connect(config);
             console.log('✅ Đã kết nối thành công đến MS SQL Server');
-            console.log(`📊 Database: ${connectionString ? 'Dùng Connection String' : process.env.DB_NAME}`);
+            console.log(`📊 Database: ${process.env.DB_NAME || 'Connection String'}`);
         }
         return pool;
     } catch (err) {
